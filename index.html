@@ -183,7 +183,7 @@ function buildTasks(){
   r.forEach(function(x){
     if(out.length>=6) return;
     var lv=level(x.score,daysLeft(x.s.date)), open=x.s.topics.filter(function(tp){return!tp.done});
-    var n=open.length?(lv==='CRITICAL'?2:1):0;
+    var n=Math.min(open.length,lv==='CRITICAL'?2:1);
     for(var i=0;i<n&&out.length<6;i++){
       out.push({id:x.s.id+':'+open[i].id+':'+t,sid:x.s.id,tid:open[i].id,title:open[i].name,subject:x.s.name,lv:lv,mins:minsFor(x.score,x.s),score:x.score,days:daysLeft(x.s.date)});
     }
@@ -306,7 +306,8 @@ function render(keepScroll){
   var m=$('#main'), y=m.scrollTop;
   var t=TITLES[tab];
   $('#ttl').textContent=t[0];$('#sub').textContent=typeof t[1]==='function'?t[1]():t[1];
-  m.innerHTML='<div class="view">'+(tab==='plan'?viewPlan():tab==='subjects'?viewSubjects():viewStats())+'</div>';
+  var html;try{html=tab==='plan'?viewPlan():tab==='subjects'?viewSubjects():viewStats()}catch(err){html='<div class="card empty"><b>Something went wrong</b>Your data may be damaged. Reset it to continue.</div>'+demoTools()}
+  m.innerHTML='<div class="view">'+html+'</div>';
   if(keepScroll) m.scrollTop=y; else m.scrollTop=0;
   document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
   $('#fab').hidden=tab!=='subjects';
