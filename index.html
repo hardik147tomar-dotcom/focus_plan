@@ -90,6 +90,7 @@ input:focus{border-color:var(--acc);outline:none}
 .stat{display:flex;gap:10px}.stat .card{flex:1;margin:0;text-align:center}
 .stat b{font-size:26px;display:block}
 .toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:600;font-size:14px;z-index:40;animation:in .2s;white-space:nowrap}
+.upd{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:50;background:var(--ink);color:#fff;border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;font-weight:600;animation:in .25s}.upd span{flex:1}.upd button{min-height:44px;padding:0 16px;border-radius:12px;background:#fff;color:var(--ink);font-weight:800}
 .demo{display:flex;gap:10px;margin-top:8px}.demo .btn{flex:1}
 .seg{display:flex;background:var(--fog);border-radius:14px;padding:4px;gap:4px}
 .seg button{flex:1;min-height:46px;border-radius:11px;font-weight:700;color:var(--mute)}
@@ -250,7 +251,7 @@ var CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function stars(n){return '<span class="mini-stars" aria-label="Difficulty '+n+' of 5">'+'★'.repeat(n)+'<span style="color:var(--line)">'+'★'.repeat(5-n)+'</span></span>'}
 
 function demoTools(){
-  return '<div class="demo"><button class="btn ghost" data-a="demo">Load demo data</button><button class="btn danger" data-a="reset">Reset all</button></div>'+(isStandalone()?'':'<button class="btn line block" style="margin-top:10px" data-a="install">Install as app</button>');
+  return '<div class="demo"><button class="btn ghost" data-a="demo">Load demo data</button><button class="btn danger" data-a="reset">Reset all</button></div><button class="btn line block" style="margin-top:10px" data-a="update">Check for updates</button><div class="t-sub center" style="margin-top:6px">Version '+buildId()+'</div>'+(isStandalone()?'':'<button class="btn line block" style="margin-top:10px" data-a="install">Install as app</button>');
 }
 
 function viewPlan(){
@@ -457,6 +458,8 @@ document.addEventListener('click',function(e){
   else if(a==='clsdel'){S.timetable=S.timetable.filter(function(x){return x.id!==id});save();render(true);toast('Class removed')}
   else if(a==='pk'){var pl=packList(plus(1)).items[+b.dataset.i],t5=plus(1);if(pl){S.packed[t5]=S.packed[t5]||{};if(S.packed[t5][pl.k])delete S.packed[t5][pl.k];else S.packed[t5][pl.k]=1;save();render(true)}}
   else if(a==='notif'){if(window.Notification){Notification.requestPermission().then(function(p){toast(p==='granted'?'Alerts enabled while the app is open':'Alerts blocked. Reminders still show in the app');render(true)})}else toast('Alerts are not supported here')}
+  else if(a==='update'){checkUpdate(true)}
+  else if(a==='applyupd'){applyUpdate(newHash)}
   else if(a==='goto-subjects'){go('subjects');subjectForm()}
   else if(a==='exp'){expanded[id]=!expanded[id];render(true)}
   else if(a==='edit'){subjectForm(id)}
@@ -596,9 +599,42 @@ function installHint(){
   overlay('<h3>Install FocusPlan</h3><p class="muted">'+(ios?'In Safari, tap the Share button, then <b>Add to Home Screen</b>.':'Open your browser menu (⋮), then tap <b>Install app</b> or <b>Add to Home screen</b>.')+'</p><p class="muted">The app must be opened from a web link (https), not from a saved file, to install with full-screen mode.</p><button class="btn block" id="ok">Got it</button>').querySelector('#ok').onclick=closeOverlay;
 }
 
+/* ---------- updates (works when opened from a hosted https link) ---------- */
+var BK='focusplan.build', PK='focusplan.pending', newHash='';
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function buildId(){return lsGet(BK)||'local'}
+function hashStr(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
+function pageUrl(){return location.href.split('#')[0].split('?')[0]}
+function checkUpdate(manual){
+  if(!/^https?:/.test(location.protocol)){if(manual)toast('Updates work from your hosted link');return}
+  if(manual)toast('Checking for updates…');
+  fetch(pageUrl()+'?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+    var h=hashStr(t),cur=lsGet(BK);
+    if(!cur){lsSet(BK,h);if(manual){toast('You have the latest version');render(true)}return}
+    if(cur===h){if(manual)toast('You have the latest version');return}
+    newHash=h;
+    if(manual)applyUpdate(h);else showBanner();
+  }).catch(function(){if(manual)toast('Could not check. Are you online?')});
+}
+function applyUpdate(h){
+  toast('Downloading update…');lsSet(PK,h);
+  fetch(pageUrl(),{cache:'reload'}).catch(function(){}).then(function(){location.reload()});
+}
+function showBanner(){
+  if($('.upd'))return;
+  var d=document.createElement('div');d.className='upd';d.innerHTML='<span>New version available</span><button data-a="applyupd">Update</button>';
+  $('#app').appendChild(d);
+}
+function initUpdates(){
+  var pd=lsGet(PK);if(pd){lsSet(BK,pd);lsSet(PK,null)}
+  setTimeout(function(){checkUpdate(false)},2500);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkUpdate(false)});
+}
+
 /* ---------- boot ---------- */
 if(!load()){demo()}
-render();remind();setInterval(remind,30000);
+render();remind();setInterval(remind,30000);initUpdates();
 })();
 </script>
 </body>
