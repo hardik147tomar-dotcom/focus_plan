@@ -25,7 +25,7 @@ button{cursor:pointer;border:0;background:none}
 header{padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 6px}
 header h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
 header p{margin:2px 0 0;color:var(--mute);font-size:14px}
-main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 24px;-webkit-overflow-scrolling:touch}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 100px;-webkit-overflow-scrolling:touch}
 .view{animation:in .25s ease}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px)}
@@ -91,6 +91,22 @@ input:focus{border-color:var(--acc);outline:none}
 .stat b{font-size:26px;display:block}
 .toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:600;font-size:14px;z-index:40;animation:in .2s;white-space:nowrap}
 .demo{display:flex;gap:10px;margin-top:8px}.demo .btn{flex:1}
+.seg{display:flex;background:var(--fog);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:46px;border-radius:11px;font-weight:700;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 3px rgba(28,28,30,.12)}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+input[type=time]{width:100%;min-height:52px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--fog)}
+.mh{display:flex;align-items:center;gap:6px;margin-bottom:10px}.mh b{flex:1;text-align:center;font-size:18px}
+.mh button{width:48px;height:48px;border-radius:14px;background:var(--fog);font-size:20px;font-weight:800}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .w{text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding:4px 0}
+.cell{min-height:50px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:600;background:var(--card)}
+.cell.o{color:var(--line)}.cell.td{border:1.5px solid var(--acc);color:var(--acc)}.cell.sl{background:var(--acc);color:#fff}
+.dots{display:flex;gap:3px;height:6px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--acc)}.dots i.e{background:var(--crit)}.cell.sl .dots i{background:#fff}
+.lg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}.lg i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:5px}.lg i.e{background:var(--crit)}
+.pack{border:1.5px solid var(--acc);background:var(--acc2)}.pack .chip{background:var(--card)}.pack .chip.m{background:var(--mod-bg)}
+.ev{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.ev:first-child{border-top:0}
+.ev small{display:block;color:var(--mute)}
 /* ---- Desktop / wide screens: sidebar + multi-column grid (phones keep the 9:16 layout) ---- */
 @media(min-width:1000px){
   #app{max-width:none;box-shadow:none;display:grid;grid-template-columns:250px 1fr;grid-template-rows:auto 1fr}
@@ -102,7 +118,7 @@ input:focus{border-color:var(--acc);outline:none}
   main{grid-column:2;grid-row:2;padding:12px 40px 40px}
   .view{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;align-items:start}
   .view>.card,.view>h2{margin:0}
-  .view>.hero,.view>h2,.view>.stat,.view>.demo,.view>.empty,.view>.card.t-sub,.view>.btn.block{grid-column:1/-1}
+  .view>.hero,.view>h2,.view>.stat,.view>.demo,.view>.empty,.view>.card.t-sub,.view>.btn.block,.view>.seg,.view>.pack{grid-column:1/-1}
   .view>h2{margin:8px 0 0}
   .demo{max-width:520px}
   .fab{right:40px;bottom:40px}
@@ -122,6 +138,7 @@ input:focus{border-color:var(--acc);outline:none}
   <nav>
     <button data-tab="plan"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Today’s Plan</button>
     <button data-tab="subjects"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6"/></svg>Subjects</button>
+    <button data-tab="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Calendar</button>
     <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button>
   </nav>
 </div>
@@ -158,6 +175,14 @@ function demo(){
    {id:uid(),name:'English Literature',date:plus(27),diff:1,topics:T(['Hamlet themes','Poetry analysis'])}
   ],done:{},mastered:{},minutes:{}};
   S.minutes[plus(-1)]=75;S.minutes[plus(-2)]=50;
+  function C(d,a,b,n,i){return{id:uid(),day:d,start:a,end:b,subject:n,items:i}}
+  var M='Calculus textbook, Maths notebook, Calculator',K='Chemistry textbook, Lab notebook',E='Economics textbook, Graph paper, Calculator',H='History textbook, History notebook';
+  S.timetable=[C(1,'08:30','09:20','Calculus II',M),C(1,'09:30','10:20','English Literature','Hamlet copy, English notebook'),C(1,'11:00','12:30','Organic Chemistry',K+', Lab coat'),
+   C(2,'08:30','09:20','Microeconomics',E),C(2,'10:00','10:50','World History',H),
+   C(3,'08:30','09:20','Calculus II',M),C(3,'10:00','11:30','Organic Chemistry',K+', Model kit'),C(3,'13:00','14:00','PE','Sports kit, Water bottle'),
+   C(4,'08:30','09:20','World History',H),C(4,'09:30','10:20','Microeconomics',E),C(4,'11:00','11:50','English Literature','Hamlet copy, English notebook'),
+   C(5,'08:30','09:20','Organic Chemistry',K),C(5,'09:30','10:20','Calculus II',M),C(5,'11:00','12:00','Study hall','Laptop, Charger')];
+  S.events=[{id:uid(),date:plus(2),title:'Library books due'},{id:uid(),date:plus(5),title:'Parent–teacher meeting'},{id:uid(),date:plus(9),title:'Science fair'}];
   save();
 }
 
@@ -234,10 +259,10 @@ function viewPlan(){
   var mins=tasks.reduce(function(n,t){return n+t.mins},0);
   var h='';
   if(!tasks.length){
-    return '<div class="card empty"><b>No exams to plan for yet</b>Add a subject with an exam date and FocusPlan will build your daily checklist.<div style="margin-top:16px"><button class="btn" data-a="goto-subjects">Add a subject</button></div></div>'+demoTools();
+    return packCard(false)+'<div class="card empty"><b>No exams to plan for yet</b>Add a subject with an exam date and FocusPlan will build your daily checklist.<div style="margin-top:16px"><button class="btn" data-a="goto-subjects">Add a subject</button></div></div>'+demoTools();
   }
   h+='<div class="card hero"><div><div class="big">'+done+'/'+tasks.length+'</div><small>tasks done</small></div><div class="sp"><b>'+(pct===100?'Plan complete. Nice work!':'About '+mins+' min of focused study today')+'</b><div class="bar"><i style="width:'+pct+'%"></i></div></div></div>';
-  h+='<h2>Study checklist</h2>';
+  h+=packCard(false)+'<h2>Study checklist</h2>';
   tasks.forEach(function(t){
     var dn=isDone(t.id);
     h+='<div class="card task '+t.lv+(dn?' done':'')+'">'+
@@ -301,16 +326,17 @@ function viewStats(){
 }
 
 /* ---------- render ---------- */
-var TITLES={plan:['Today’s Plan',function(){return fmt(today())+' • your top priorities'}],subjects:['Subjects','Exams, difficulty and weak topics'],stats:['Analytics','Readiness and countdowns']};
+var TITLES={plan:['Today’s Plan',function(){return fmt(today())+' • your top priorities'}],subjects:['Subjects','Exams, difficulty and weak topics'],cal:['Calendar','Exams, events and school timetable'],stats:['Analytics','Readiness and countdowns']};
 function render(keepScroll){
+  ensure();
   var m=$('#main'), y=m.scrollTop;
   var t=TITLES[tab];
   $('#ttl').textContent=t[0];$('#sub').textContent=typeof t[1]==='function'?t[1]():t[1];
-  var html;try{html=tab==='plan'?viewPlan():tab==='subjects'?viewSubjects():viewStats()}catch(err){html='<div class="card empty"><b>Something went wrong</b>Your data may be damaged. Reset it to continue.</div>'+demoTools()}
+  var html;try{html=tab==='plan'?viewPlan():tab==='subjects'?viewSubjects():tab==='cal'?viewCal():viewStats()}catch(err){html='<div class="card empty"><b>Something went wrong</b>Your data may be damaged. Reset it to continue.</div>'+demoTools()}
   m.innerHTML='<div class="view">'+html+'</div>';
   if(keepScroll) m.scrollTop=y; else m.scrollTop=0;
   document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
-  $('#fab').hidden=tab!=='subjects';
+  $('#fab').hidden=tab!=='subjects'&&tab!=='cal';$('#fab').setAttribute('aria-label',tab==='cal'?(seg==='cal'?'Add event':'Add class'):'Add subject');
 }
 function go(t){tab=t;render()}
 
@@ -408,7 +434,7 @@ function subj(id){return S.subjects.filter(function(s){return s.id===id})[0]}
 
 document.addEventListener('click',function(e){
   var nb=e.target.closest('nav button');if(nb){go(nb.dataset.tab);return}
-  if(e.target.id==='fab'){subjectForm();return}
+  if(e.target.id==='fab'){if(tab==='cal'){seg==='cal'?eventForm(calSel):classForm(null,ttDay)}else subjectForm();return}
   var b=e.target.closest('[data-a]');if(!b)return;
   var a=b.dataset.a, id=b.dataset.id;
   if(a==='toggle'){setDone(id,!isDone(id));render(true)}
@@ -419,6 +445,18 @@ document.addEventListener('click',function(e){
     if(tp){tp.done=true;setDone(id,true);save();render(true);toast('Topic mastered')}
   }
   else if(a==='install'){installHint()}
+  else if(a==='seg'){seg=b.dataset.v;render()}
+  else if(a==='mp'||a==='mn'){calM+=a==='mp'?-1:1;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}render(true)}
+  else if(a==='cd'){calSel=b.dataset.d;render(true)}
+  else if(a==='ctoday'){calSel=today();var q=new Date();calY=q.getFullYear();calM=q.getMonth();render(true)}
+  else if(a==='evadd'){eventForm(calSel)}
+  else if(a==='evdel'){S.events=S.events.filter(function(x){return x.id!==id});save();render(true)}
+  else if(a==='ttday'){ttDay=+b.dataset.v;render(true)}
+  else if(a==='clsadd'){classForm(null,ttDay)}
+  else if(a==='clsedit'){classForm(id,ttDay)}
+  else if(a==='clsdel'){S.timetable=S.timetable.filter(function(x){return x.id!==id});save();render(true);toast('Class removed')}
+  else if(a==='pk'){var pl=packList(plus(1)).items[+b.dataset.i],t5=plus(1);if(pl){S.packed[t5]=S.packed[t5]||{};if(S.packed[t5][pl.k])delete S.packed[t5][pl.k];else S.packed[t5][pl.k]=1;save();render(true)}}
+  else if(a==='notif'){if(window.Notification){Notification.requestPermission().then(function(p){toast(p==='granted'?'Alerts enabled while the app is open':'Alerts blocked. Reminders still show in the app');render(true)})}else toast('Alerts are not supported here')}
   else if(a==='goto-subjects'){go('subjects');subjectForm()}
   else if(a==='exp'){expanded[id]=!expanded[id];render(true)}
   else if(a==='edit'){subjectForm(id)}
@@ -428,6 +466,7 @@ document.addEventListener('click',function(e){
   else if(a==='reset'){confirmBox('Reset everything?','All subjects, progress and study time will be erased.','Reset all',function(){S={subjects:[],done:{},mastered:{},minutes:{}};expanded={};save();render();toast('Everything was reset')})}
 });
 
+document.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.s==='time'&&e.target.value){S.settings.time=e.target.value;save();render(true);toast('Reminder set for '+e.target.value)}});
 /* live countdown refresh */
 setInterval(function(){
   if(tab!=='stats')return;
@@ -436,6 +475,94 @@ setInterval(function(){
     var b=el.querySelectorAll('b');b[0].textContent=c[0];b[1].textContent=c[1];b[2].textContent=c[2];
   });
 },30000);
+
+/* ---------- calendar, timetable, packing reminders ---------- */
+var DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], ORD=[1,2,3,4,5,6,0], MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var seg='cal', calSel=today(), calY=new Date().getFullYear(), calM=new Date().getMonth(), ttDay=new Date().getDay();
+function pad(n){return n<10?'0'+n:''+n}
+function ensure(){S.timetable=S.timetable||[];S.events=S.events||[];S.packed=S.packed||{};S.notified=S.notified||{};S.settings=S.settings||{};S.settings.time=S.settings.time||'19:00'}
+function t12(t){var p=t.split(':'),h=+p[0];return (h%12||12)+':'+p[1]+(h<12?' am':' pm')}
+function classesOn(day){return S.timetable.filter(function(c){return c.day===day}).sort(function(a,b){return a.start<b.start?-1:1})}
+function itemsOf(c){return String(c.items||'').split(',').map(function(x){return x.trim()}).filter(Boolean)}
+function packList(date){
+  var d=midnight(date).getDay(), map={}, out=[], ex=S.subjects.filter(function(x){return x.date===date}).map(function(x){return x.name});
+  function add(n,sub){var k=n.toLowerCase();if(!map[k]){map[k]={k:k,name:n,subs:[]};out.push(map[k])}if(map[k].subs.indexOf(sub)<0)map[k].subs.push(sub)}
+  classesOn(d).forEach(function(c){itemsOf(c).forEach(function(n){add(n,c.subject)})});
+  if(ex.length)['Pens & spare pen','Student ID / admit card','Water bottle'].forEach(function(n){add(n,'Exam')});
+  return{items:out,exams:ex,day:d,classes:classesOn(d).length};
+}
+function packCard(force){
+  var t=plus(1), pk=packList(t), n=new Date();
+  if(!pk.items.length) return '';
+  if(!force&&pad(n.getHours())+':'+pad(n.getMinutes())<S.settings.time) return '';
+  var got=S.packed[t]||{}, c=pk.items.filter(function(i){return got[i.k]}).length;
+  var h='<div class="card pack"><div class="row"><div class="sp"><b style="font-size:18px">Pack tonight for '+DN[pk.day]+'</b><div class="t-sub">'+(pk.classes?pk.classes+' class'+(pk.classes===1?'':'es'):'')+(pk.exams.length?(pk.classes?' • ':'')+'Exam: '+esc(pk.exams.join(', ')):'')+'</div></div><b>'+c+'/'+pk.items.length+'</b></div><div style="margin-top:12px">';
+  pk.items.forEach(function(i,x){var on=!!got[i.k];h+='<button class="chip'+(on?' m':'')+'" data-a="pk" data-i="'+x+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+esc(i.name)+' <small class="muted">'+esc(i.subs.join(', '))+'</small></button>'});
+  return h+'</div></div>';
+}
+function remind(){
+  ensure();var n=new Date(),t=plus(1);
+  if(pad(n.getHours())+':'+pad(n.getMinutes())<S.settings.time||S.notified[t])return;
+  var pk=packList(t);if(!pk.items.length)return;
+  S.notified[t]=1;save();
+  var msg='Pack your bag for '+DN[pk.day]+': '+pk.items.length+' items to pack';
+  toast(msg);
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('FocusPlan reminder',{body:msg})}catch(e){}
+  if(tab==='plan')render(true);
+}
+function segBar(){return '<div class="seg"><button class="'+(seg==='cal'?'on':'')+'" data-a="seg" data-v="cal">Calendar</button><button class="'+(seg==='tt'?'on':'')+'" data-a="seg" data-v="tt">Timetable</button></div>'}
+function viewCal(){return segBar()+(seg==='cal'?calHtml():ttHtml())+demoTools()}
+function calHtml(){
+  var first=new Date(calY,calM,1), lead=(first.getDay()+6)%7, dim=new Date(calY,calM+1,0).getDate(), h='';
+  h+='<div class="card"><div class="mh"><button data-a="mp" aria-label="Previous month">‹</button><b>'+MN[calM]+' '+calY+'</b><button data-a="mn" aria-label="Next month">›</button></div><div class="cal">';
+  ORD.forEach(function(d){h+='<div class="w">'+DN[d].slice(0,2)+'</div>'});
+  for(var i=0;i<lead;i++)h+='<div></div>';
+  for(var d=1;d<=dim;d++){
+    var ds=calY+'-'+pad(calM+1)+'-'+pad(d), ex=S.subjects.some(function(x){return x.date===ds}), ev=S.events.some(function(x){return x.date===ds});
+    h+='<button class="cell'+(ds===today()?' td':'')+(ds===calSel?' sl':'')+'" data-a="cd" data-d="'+ds+'" aria-label="'+ds+'">'+d+'<span class="dots">'+(ex?'<i class="e"></i>':'')+(ev?'<i></i>':'')+'</span></button>';
+  }
+  h+='</div><div class="lg"><span><i class="e"></i>Exam</span><span><i></i>Event</span><button class="sp" style="text-align:right;color:var(--acc);font-weight:700;min-height:40px" data-a="ctoday">Today</button></div></div>';
+  var ex2=S.subjects.filter(function(x){return x.date===calSel}), ev2=S.events.filter(function(x){return x.date===calSel}), cl=classesOn(midnight(calSel).getDay());
+  h+='<div class="card"><div class="row"><b class="sp" style="font-size:18px">'+fmt(calSel)+'</b><button class="btn sm ghost" data-a="evadd">+ Event</button></div><div style="margin-top:8px">';
+  ex2.forEach(function(x){h+='<div class="ev"><span class="badge b-CRITICAL">EXAM</span><div class="sp"><b>'+esc(x.name)+'</b><small>'+x.topics.filter(function(t){return!t.done}).length+' weak topics left</small></div></div>'});
+  ev2.forEach(function(x){h+='<div class="ev"><span class="badge b-MODERATE">EVENT</span><div class="sp"><b>'+esc(x.title)+'</b></div><button class="btn sm line" data-a="evdel" data-id="'+x.id+'" aria-label="Delete event">✕</button></div>'});
+  cl.forEach(function(c){h+='<div class="ev"><span class="t-sub" style="min-width:64px">'+t12(c.start)+'</span><div class="sp"><b>'+esc(c.subject)+'</b><small>'+esc(itemsOf(c).join(', '))+'</small></div></div>'});
+  if(!ex2.length&&!ev2.length&&!cl.length)h+='<div class="t-sub" style="padding:8px 0">Nothing scheduled.</div>';
+  return h+'</div></div>';
+}
+function ttHtml(){
+  var h=packCard(true)||'<div class="card pack"><b>Nothing to pack for tomorrow</b><div class="t-sub">No classes or exams tomorrow.</div></div>';
+  h+='<div class="card"><label for="rt" style="margin-top:0">Night-before reminder time</label><div class="row"><input type="time" id="rt" data-s="time" value="'+S.settings.time+'"><button class="btn ghost" data-a="notif" style="flex:none">Enable alerts</button></div><div class="t-sub" style="margin-top:8px">The packing list appears on Today’s Plan after this time. Phone alerts only fire while the app is open.</div></div>';
+  h+='<div class="card"><div class="row" style="flex-wrap:wrap;gap:6px">';
+  ORD.forEach(function(d){h+='<button class="chip'+(d===ttDay?' on':'')+'" style="margin:0" data-a="ttday" data-v="'+d+'">'+DN[d]+'</button>'});
+  h+='</div></div>';
+  var cl=classesOn(ttDay);
+  if(!cl.length)h+='<div class="card empty"><b>No classes on '+DN[ttDay]+'</b>Tap + to add a class and the books to pack for it.</div>';
+  cl.forEach(function(c){
+    h+='<div class="card"><div class="row"><div class="sp"><b style="font-size:17px">'+esc(c.subject)+'</b><div class="t-sub">'+t12(c.start)+(c.end?' – '+t12(c.end):'')+'</div></div></div><div style="margin-top:10px">'+itemsOf(c).map(function(i){return '<span class="chip" style="min-height:36px;font-size:14px;margin-bottom:6px">'+esc(i)+'</span>'}).join('')+'</div><div class="t-act"><button class="btn sm line" data-a="clsedit" data-id="'+c.id+'">Edit</button><button class="btn sm danger" data-a="clsdel" data-id="'+c.id+'">Delete</button></div></div>';
+  });
+  return h+'<button class="btn block" data-a="clsadd">+ Add class</button>';
+}
+function eventForm(date){
+  var o=overlay('<h3>New event</h3><label for="e-t">Title</label><input type="text" id="e-t" maxlength="60" placeholder="e.g. Science fair"><label for="e-d">Date</label><input type="date" id="e-d" value="'+date+'"><div class="t-sub" id="e-err" style="color:var(--crit)"></div><div class="row" style="margin-top:18px"><button class="btn line sp" id="e-x">Cancel</button><button class="btn sp" id="e-ok">Save event</button></div>');
+  $('#e-x',o).onclick=closeOverlay;
+  $('#e-ok',o).onclick=function(){var t=$('#e-t',o).value.trim(),d=$('#e-d',o).value;if(!t||!d){$('#e-err',o).textContent='Enter a title and a date.';return}S.events.push({id:uid(),date:d,title:t});calSel=d;save();closeOverlay();render(true);toast('Event added')};
+}
+function classForm(id,day){
+  var c=id?S.timetable.filter(function(x){return x.id===id})[0]:null, dsel=c?c.day:day;
+  var o=overlay('<h3>'+(c?'Edit class':'New class')+'</h3><label for="c-n">Subject</label><input type="text" id="c-n" maxlength="60" placeholder="e.g. Physics" value="'+esc(c?c.subject:'')+'"><label>Day</label><div id="c-d"></div><div class="row"><div class="sp"><label for="c-a">Starts</label><input type="time" id="c-a" value="'+(c?c.start:'09:00')+'"></div><div class="sp"><label for="c-b">Ends</label><input type="time" id="c-b" value="'+(c?c.end:'10:00')+'"></div></div><label for="c-i">Books &amp; notebooks to pack</label><input type="text" id="c-i" placeholder="Physics textbook, Lab notebook, Calculator" value="'+esc(c?c.items:'')+'"><div class="t-sub">Separate items with commas.</div><div class="t-sub" id="c-err" style="color:var(--crit)"></div><div class="row" style="margin-top:18px"><button class="btn line sp" id="c-x">Cancel</button><button class="btn sp" id="c-ok">Save class</button></div>');
+  function dd(){$('#c-d',o).innerHTML=ORD.map(function(d){return '<button class="chip'+(d===dsel?' on':'')+'" style="margin:0 6px 6px 0;min-height:40px" data-v="'+d+'">'+DN[d]+'</button>'}).join('')}
+  dd();
+  $('#c-d',o).onclick=function(e){var b=e.target.closest('button');if(b){dsel=+b.dataset.v;dd()}};
+  $('#c-x',o).onclick=closeOverlay;
+  $('#c-ok',o).onclick=function(){
+    var n=$('#c-n',o).value.trim(),a=$('#c-a',o).value,b=$('#c-b',o).value;
+    if(!n||!a){$('#c-err',o).textContent='Enter a subject and a start time.';return}
+    var rec={subject:n,day:dsel,start:a,end:b,items:$('#c-i',o).value.trim()};
+    if(c)Object.assign(c,rec);else S.timetable.push(Object.assign({id:uid()},rec));
+    ttDay=dsel;save();closeOverlay();render(true);toast('Class saved');
+  };
+}
 
 /* ---------- install as app (icon + manifest generated in code) ---------- */
 function makeIcon(n){
@@ -471,7 +598,7 @@ function installHint(){
 
 /* ---------- boot ---------- */
 if(!load()){demo()}
-render();
+render();remind();setInterval(remind,30000);
 })();
 </script>
 </body>
